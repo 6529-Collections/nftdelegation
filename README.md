@@ -162,7 +162,7 @@ We made the design decision to implement core functionality and include it as pa
 
 ## Tests
 
-Sample hardhat tests are provided.
+The Hardhat tests require Node.js 20 or later. Use a supported release such as Node.js 22.
 
 1. Download the github repo
 2. Open command prompt and navigate to the hardhat folder
