@@ -4,8 +4,13 @@ const { ALL_COLLECTIONS, MEMES, GRADIENTS, USE_CASE, registryFixture } = require
 const { RegistryModel, AnyOf } = require("../scripts/registryModel.js")
 
 // Repeat a run with: FUZZ_SEED=<seed> FUZZ_STEPS=<steps> npx hardhat test test/RegistryModel.test.js
-const SEED = Number(process.env.FUZZ_SEED ?? Date.now() % 1e9)
-const STEPS = Number(process.env.FUZZ_STEPS ?? 150)
+const setting = (name, fallback) => {
+  const value = Number(process.env[name] ?? fallback)
+  if (!Number.isInteger(value) || value < 1) throw new Error(`${name} must be a whole number above 0`)
+  return value
+}
+const SEED = setting("FUZZ_SEED", 1 + (Date.now() % 1e9))
+const STEPS = setting("FUZZ_STEPS", 150)
 
 const { ALL, MINTING, SUB_DELEGATION, CONSOLIDATION } = USE_CASE
 const COLLECTIONS = [MEMES, GRADIENTS, ALL_COLLECTIONS]
@@ -187,6 +192,7 @@ const plain = (result) => {
   const list = [...result]
   if (!Array.isArray(list[0])) return list.sort()
   const columns = list.map((column) => [...column])
+  expect(new Set(columns.map(({ length }) => length)).size, "lists of different lengths").to.equal(1)
   return columns[0].map((_, row) => columns.map((column) => column[row]).join()).sort()
 }
 
@@ -248,6 +254,12 @@ describe("Registry compared with a reference model", function () {
           expect(actual, label).to.deep.equal(plain(expected))
         }
       }
+
+      // More than one address can be the most recent, but the two functions must agree on one
+      const { delegator, collection, to, useCase } = about
+      const recent = await registry.retrieveMostRecentDelegation(delegator, collection, useCase)
+      const status = await registry.retrieveStatusOfMostRecentDelegation(delegator, collection, to, useCase)
+      expect(status, `${to} is the most recent delegation, not ${recent}`).to.equal(to === recent)
     }
 
     let progress

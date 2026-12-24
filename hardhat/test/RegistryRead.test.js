@@ -118,6 +118,14 @@ describe("Registry read functions", function () {
       expect(await status(other)).to.equal(true)
       expect(await status(hot)).to.equal(false)
     })
+
+    it("retrieveStatusOfMostRecentDelegation() is true for the last entry of a batch only", async function () {
+      await registry.batchDelegations(...batch([delegation(hot), delegation(other)]))
+
+      const status = (to) => registry.retrieveStatusOfMostRecentDelegation(vault, MEMES, to, MINTING)
+      expect(await status(other)).to.equal(true)
+      expect(await status(hot)).to.equal(false)
+    })
   })
 
   context("Active delegations and delegators on a date", () => {
@@ -158,8 +166,10 @@ describe("Registry read functions", function () {
 
   context("Token ids and expiry dates", () => {
     // Turns the four parallel arrays into one row per delegation
-    const rows = ([addresses, expiryDates, allTokens, tokenIds]) =>
-      addresses.map((address, i) => [address, expiryDates[i], allTokens[i], tokenIds[i]])
+    const rows = ([addresses, ...others]) => {
+      for (const { length } of others) expect(length).to.equal(addresses.length)
+      return addresses.map((address, i) => [address, ...others.map((list) => list[i])])
+    }
 
     it("retrieveDelegationAddressesTokensIDsandExpiredDates() returns every entry of a delegator", async function () {
       await register(hot, { expiry: 1, allTokens: false, tokenId: 42 })
