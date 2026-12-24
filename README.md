@@ -170,3 +170,9 @@ The Hardhat tests require Node.js 20 or later. Use a supported release such as N
 4. Compile smart contracts using `npx hardhat compile`
   - If you get `Error HH502` then please upgrade to the laetst hardhat - `npm up hardhat`
 5. Run the tests that exist within the test folder using `npx hardhat test`
+
+`RegistryModel.test.js` makes random calls and compares every read function with a small reference model. Each run uses a new seed and shows it. To repeat a run, or to make it longer, set the seed and the number of calls:
+
+```sh
+FUZZ_SEED=1 FUZZ_STEPS=1000 npx hardhat test test/RegistryModel.test.js
+```
