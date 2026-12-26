@@ -37,6 +37,18 @@ contract IntegrationTest is RegistryTest, TokenCollection {
         assert(!gate.eligible(8, SECOND));
     }
 
+    function testRejectsActiveAllCollectionsGrant() public {
+        grant(VAULT, ALL, HOT, 2);
+        assert(registry.retrieveStatusOfActiveDelegator(VAULT, ALL, HOT, block.timestamp, 2));
+        assert(!gate.eligible(7, HOT));
+    }
+
+    function testRejectsActiveAllUseCasesGrant() public {
+        grant(VAULT, address(this), HOT, 1);
+        assert(registry.retrieveStatusOfActiveDelegator(VAULT, address(this), HOT, block.timestamp, 1));
+        assert(!gate.eligible(7, HOT));
+    }
+
     function testExpiryAndTokenMustMatchOnOneRow() public {
         vm.prank(VAULT);
         writer.registerDelegationAddress(address(this), HOT, END, 2, false, 7);

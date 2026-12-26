@@ -1,6 +1,8 @@
 """Enforce Foundry LCOV floors on the registry and executable example only."""
 from pathlib import Path
 
+ROOT = Path(__file__).resolve().parents[1]
+
 # Minimums as percentages for lines, functions and branches.
 FLOORS = {
     "smart_contracts/DelegationManagement.sol": (99, 100, 100),
@@ -26,5 +28,5 @@ def check(report):
 
 
 if __name__ == "__main__":
-    check(Path("lcov.info").read_text(encoding="utf-8"))
+    check((ROOT / "lcov.info").read_text(encoding="utf-8"))
     print("Coverage floors passed.")

@@ -43,7 +43,7 @@ describe("NFTDelegation", function () {
     expect(await status()).to.equal(false)
   })
 
-  it("lists both delegates in registration order and their delegator in reverse", async function () {
+  it("lists both delegates in registration order and identifies their shared vault", async function () {
     const { registry, vault, hot, second } = await twoDelegates()
     expect(await registry.retrieveDelegationAddresses(vault.address, ALL, 1))
       .to.deep.equal([hot.address, second.address])

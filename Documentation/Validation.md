@@ -7,7 +7,7 @@ reproduction commands, test scope and limitations.
 
 | Check | Observed result |
 | --- | --- |
-| Foundry v1.7.1, Solidity 0.8.19 | 19 ordinary and fuzz tests plus one stateful invariant passed |
+| Foundry v1.7.1, Solidity 0.8.19 | 21 ordinary and fuzz tests plus one stateful invariant passed |
 | Default invariant | 256 sequences, 32,768 calls, zero reverts |
 | Deep profile | Four fuzz tests at 10,000 runs each. The invariant passed 2,000 sequences with 512,000 calls and zero reverts |
 | Hardhat, Node.js 22.12.0 | Six independent scenarios passed, including log replay |

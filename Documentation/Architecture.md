@@ -60,6 +60,7 @@ verifies the referenced names against the test sources.
 | Oversized or failed batches leave no partial writes | `testBatchLimitAndAtomicity` |
 | Both wallet lists and pair presence match independent registration counts | `invariantBothIndexesAgreeWithPairCounts` |
 | An allowlist follows the current token owner | `testAllowlistWalkthrough` |
+| The allowlist requires the specific collection and purpose even for active grants | `testRejectsActiveAllCollectionsGrant`, `testRejectsActiveAllUseCasesGrant` |
 | Token and expiry must match on the same row | `testExpiryAndTokenMustMatchOnOneRow` |
 | The initial range, expiry and token predicates hold for symbolic inputs | `check_useCaseRange`, `check_expiry`, `check_tokenScope` |
 | Ethereum executable bytes and sample getters agree with the build | `testEthereumRuntimeAndReads` |
