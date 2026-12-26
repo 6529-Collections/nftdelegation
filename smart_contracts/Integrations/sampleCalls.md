@@ -1,8 +1,8 @@
 # Reading a delegation from Solidity
 
-Import [INFTDelegationRead](../INFTDelegationRead.sol) and bind it to the registry
-on the intended chain. Given a vault, a collection and a caller, the following
-queries answer different questions.
+The registry distinguishes a recorded delegation from an active one. Import
+[INFTDelegationRead](../INFTDelegationRead.sol) and bind it to the registry on
+the intended chain. These calls check minting grants for the caller.
 
 ```solidity
 address[] memory vaults = registry.retrieveDelegators(msg.sender, collection, 2);

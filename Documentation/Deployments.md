@@ -33,8 +33,8 @@ use case ID. It says nothing about the number of delegations or users.
 The [machine-readable record](deployments.json) includes transaction hashes, both
 block hashes and timestamps, the counter and the full runtime SHA-256 per network.
 
-For a single Ethereum read with Foundry and an archive endpoint in `ETH_RPC_URL`,
-the following call should return `999`. The [read guide](Retrieve_Functions.md)
+At Ethereum block 26,713,879, `useCaseCounter()` returned `999`. To repeat the
+read with Foundry, set `ETH_RPC_URL` to an Ethereum archive endpoint. The [read guide](Retrieve_Functions.md)
 explains how to check a particular wallet and how expiry affects the result.
 
 ```sh
@@ -88,7 +88,7 @@ original block pinned when reproducing this record.
 ## Earlier Sepolia versions
 
 The [April 2023 deployment list](https://github.com/6529-Collections/nftdelegation/blob/25bea188e30bc8447abeaf89dab18d94e357f502/README.md)
-records the following predecessors. An [earlier revision](https://github.com/6529-Collections/nftdelegation/blob/ee3a305cb9ea56121d271e687d34c6929328cb15/README.md)
+records Sepolia versions 5.20.11 through 5.20.14. An [earlier revision](https://github.com/6529-Collections/nftdelegation/blob/ee3a305cb9ea56121d271e687d34c6929328cb15/README.md)
 lists a second address under 5.20.13. These are repository references only.
 The runtime and behavior checks above cover 5.20.15.
 
