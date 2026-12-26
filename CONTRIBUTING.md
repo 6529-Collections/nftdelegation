@@ -36,10 +36,10 @@ Every pull request runs [6529 Writer v0.10.2](https://github.com/6529-Collection
 on all Markdown files. The [configuration](.6529-writer.json) assigns a voice
 to each path. The default is technical.
 
-With Python 3.10 or later, pip and Git, run these commands from the repository root.
+With Python 3.12, pip and Git, run these commands from the repository root.
 
 ```sh
-python -m pip install "git+https://github.com/6529-Collections/6529-writer@v0.10.2"
+python -m pip install "git+https://github.com/6529-Collections/6529-writer@c4367d585cea663be630b97356a8654455a3b3ab"
 6529-writer check --config .6529-writer.json
 python tools/check_docs.py
 ```

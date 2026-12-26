@@ -7,8 +7,9 @@ claims by wallets. Each integrating application chooses what to honor.
 ## Data model
 
 A **delegator** (vault) grants a **delegate** (hot wallet) a purpose on a collection.
-A **manager** can write on the delegator's behalf. The **operator** is the wallet
-that calls the registry. In a manager event, `from` identifies the manager and
+A **manager** can write on the delegator's behalf. The **operator** is the address
+that calls the registry (`msg.sender`). If a wallet calls through a contract, the
+contract is the operator. In a manager event, `from` identifies the manager and
 `delegator` identifies the vault.
 
 | Index | Packed key, in order | Array entry |
