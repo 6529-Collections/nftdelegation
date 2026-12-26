@@ -1,37 +1,30 @@
 # NFTDelegation
 
-NFTDelegation is an on-chain registry for delegating NFT-related actions to another wallet.
-A collector can keep a token in a vault and let a second wallet claim an allowlisted mint.
-The minting app decides which records it accepts. A registration transfers no NFT and grants
-no token approval.
+**Registry 5.20.15** was deployed on Ethereum mainnet (chain ID 1) on 24 April 2023 at
+[0x2202cb9c00487e7e8ef21e6d8e914b32e709f43d](https://etherscan.io/address/0x2202cb9c00487e7e8ef21e6d8e914b32e709f43d#code).
+The [deployment record](Documentation/Deployments.md) covers Ethereum at
+[block 26,713,879](https://etherscan.io/block/26713879) on 26 December 2026,
+five other mainnets and Sepolia.
 
 **6529 now uses 6529chain as its source of truth for delegation and consolidation.**
-The NFTDelegation contract remains available to anyone who wants to use it independently.
-Changes here do not update a wallet's delegation, consolidation or TDH on 6529.
+NFTDelegation remains available for independent use. Writes to this registry do
+not update a wallet's delegation, consolidation or TDH on 6529.
 
-## How it works
-
-1. The vault registers a delegate, collection, expiry time, use case and token scope.
-2. The app checks current ownership on the token contract. It looks for one registry row
-   matching the caller, action, token and time.
-3. The vault can replace the delegate or revoke the pair. Revocation removes **all** rows
-   for that vault, collection, delegate and use case.
-
-A record can still exist after expiry. The [integration guide](Documentation/Integrators.md)
-shows how to read it. Two special use cases have their own rules. A manager (998) can
-write records for a vault. Consolidation (999) requires records in both directions.
+A vault records a delegate, collection, use case, token scope and expiry time.
+Registration neither transfers an NFT nor grants token approval. For an allowlisted
+mint, check current ownership and require the delegate, token and expiry to match
+on one row. Manager authority and consolidation depend on the presence of records
+even after expiry. Revoke those records to remove them.
 
 ## Start here
 
 | Goal | Guide |
 | --- | --- |
-| Try a delegation locally | [Quickstart and sample cases](Documentation/Sample_Test_Cases.md) |
-| Integrate an app | [Integrator guide](Documentation/Integrators.md) and [compiled allowlist example](examples/MintEligibility.sol) |
-| Choose an action | [Use cases](Documentation/Use_Cases.md) |
-| Call the contract | [Writes](Documentation/Write_Functions.md), [reads](Documentation/Retrieve_Functions.md), [ABI and storage](test/snapshots/registry.txt) |
-| Review behavior and limitations | [Architecture and rules](Documentation/Architecture.md) |
-| Check the evidence | [Testing guide](Documentation/Testing.md) and [validation record](Documentation/Validation.md) |
-| Contribute | [Contributing](CONTRIBUTING.md) |
+| Verify the deployed registry | [Source](smart_contracts/DelegationManagement.sol), [creation transactions and compiler settings](Documentation/Deployments.md), [pinned reads](Documentation/deployments.json) |
+| Understand permissions | [Architecture and rules](Documentation/Architecture.md), [use cases](Documentation/Use_Cases.md), [writes](Documentation/Write_Functions.md) |
+| Integrate an app | [Read reference](Documentation/Retrieve_Functions.md), [integrator guide](Documentation/Integrators.md), [compiled example](examples/MintEligibility.sol), [ABI and storage](test/snapshots/registry.txt) |
+| Reproduce the checks | [Sample cases](Documentation/Sample_Test_Cases.md), [testing and limitations](Documentation/Testing.md), [validation record](Documentation/Validation.md) |
+| Report a problem or contribute | [Reporting](CONTRIBUTING.md#issues) and [pull requests](CONTRIBUTING.md#pull-requests) |
 
 ## Quickstart
 
@@ -47,30 +40,6 @@ forge test
 
 The [testing guide](Documentation/Testing.md) covers the separate Hardhat suite,
 deeper campaigns, coverage and the optional Ethereum fork.
-
-## Deployments
-
-These are the addresses recorded in this repository. Each network has independent state.
-The [validation record](Documentation/Validation.md) identifies the deployment checked
-against the [registry source](smart_contracts/DelegationManagement.sol). Confirm the
-chain and code before using any address.
-
-### Mainnet Deployments
-
-Network  | Deployer | Contract Address
-------------- | ------------- | -------------
-Ethereum  | 0x707e25f...C74bc6eE8F | [0x2202cb9c00487e7e8ef21e6d8e914b32e709f43d](https://etherscan.io/address/0x2202cb9c00487e7e8ef21e6d8e914b32e709f43d)
-Polygon  | 0x707e25f...C74bc6eE8F | [0x2202cb9c00487e7e8ef21e6d8e914b32e709f43d](https://polygonscan.com/address/0x2202cb9c00487e7e8ef21e6d8e914b32e709f43d)
-Binance SC  | 0x707e25f...C74bc6eE8F | [0x2202cb9c00487e7e8ef21e6d8e914b32e709f43d](https://bscscan.com/address/0x2202cb9c00487e7e8ef21e6d8e914b32e709f43d)
-Avalanche  | 0x707e25f...C74bc6eE8F | [0x2202cb9c00487e7e8ef21e6d8e914b32e709f43d](https://snowtrace.io/address/0x2202cb9c00487e7e8ef21e6d8e914b32e709f43d)
-Klaytn  | 0x707e25f...C74bc6eE8F | [0x2202cb9c00487e7e8ef21e6d8e914b32e709f43d](https://scope.klaytn.com/account/0x2202cb9c00487e7e8ef21e6d8e914b32e709f43d?tabId=internalTx)
-Arbitrum  | 0x707e25f...C74bc6eE8F | [0x2202cb9c00487e7e8ef21e6d8e914b32e709f43d](https://arbiscan.io/address/0x2202cb9c00487e7e8ef21e6d8e914b32e709f43d)
-
-### Testnet Deployments
-
-Network  | Deployer | Contract Address
-------------- | ------------- | -------------
-Sepolia  | 0xAcf42B8...DE9953c2a0 | [0x8f86c644f845A077999939C69Bc787662377d915](https://sepolia.etherscan.io/address/0x8f86c644f845A077999939C69Bc787662377d915)
 
 ## License
 

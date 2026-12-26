@@ -11,7 +11,7 @@ Let's respect everyone participating to this project and promote a harassment-fr
 
 ## Getting Started
 
-When contributing to the nftdelegation repository, please first discuss the change you wish to make via an issue.
+For ordinary changes, discuss the proposal in an issue before opening a pull request.
 
 Read the [quickstart](Documentation/Sample_Test_Cases.md) and run the [test suites](Documentation/Testing.md).
 Keep the [rule map](Documentation/Architecture.md) in sync with Solidity tests. For a registry change,
@@ -20,7 +20,13 @@ checks you ran and any gaps in the pull request. A source change cannot update a
 
 ## Issues
 
-Issues should be used to report bugs, suggest a fix, propose a new feature, or to discuss potential changes.
+For a public bug report, include the network, contract address, block number,
+call, expected result and observed result. Use a local example if the original
+call involves private information.
+
+For sensitive findings, contact a [maintainer](#maintainers) privately to arrange
+a reporting channel. Keep details out of public issues and pull requests.
+Never share wallet secrets or provider credentials.
 
 ## Pull Requests
 

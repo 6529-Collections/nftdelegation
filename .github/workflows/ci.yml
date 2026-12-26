@@ -5,8 +5,6 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
-  schedule:
-    - cron: "27 3 * * *"
 
 permissions:
   contents: read
@@ -29,6 +27,8 @@ jobs:
       - run: forge fmt --check test examples fork symbolic
       - run: forge build
       - run: python tools/check_contract.py
+      - run: forge build smart_contracts/DelegationManagement.sol --use 0.8.18 --out cache/deployment --cache-path cache/solc-018
+      - run: python tools/check_deployments.py
       - run: forge test
       - run: forge coverage --no-match-test "^invariant" --report lcov --report summary
       - run: python tools/check_coverage.py
@@ -51,7 +51,7 @@ jobs:
       - run: npm test
 
   extended:
-    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:

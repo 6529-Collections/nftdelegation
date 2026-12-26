@@ -57,6 +57,8 @@ python tools/check_docs.py
 forge fmt --check test examples fork symbolic
 forge build
 python tools/check_contract.py
+forge build smart_contracts/DelegationManagement.sol --use 0.8.18 --out cache/deployment --cache-path cache/solc-018
+python tools/check_deployments.py
 forge coverage --no-match-test "^invariant" --report lcov --report summary
 python tools/check_coverage.py
 python tools/mutation.py
@@ -68,6 +70,8 @@ python tools/mutation.py
   interface methods and [ABI and storage snapshot](../test/snapshots/registry.txt).
   Only after reviewing an intended change, rebuild and run `python tools/check_contract.py --write`.
   Review and commit the snapshot diff alongside the change.
+- [Deployment verification](Deployments.md#reproduce-the-checks) checks the 0.8.18
+  build against the recorded runtime fingerprints. Live checks run separately by chain.
 - [Coverage](../tools/check_coverage.py) requires at least 99% of registry lines and
   100% of its functions and branches. The example requires 100% of all three.
   Run the check immediately after generating LCOV. Invariants run separately.
@@ -77,7 +81,7 @@ python tools/mutation.py
 
 ## Extended checks
 
-Nightly and manual workflow runs add the deep profile and Halmos. The default profile
+Only manual workflow runs add the deep profile and Halmos. The default profile
 uses 256 inputs per fuzz test and 256 sequences of 128 calls. Deep uses 10,000 inputs
 and 2,000 sequences of 256 calls. Unexpected handler reverts fail either profile.
 

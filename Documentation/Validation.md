@@ -16,7 +16,8 @@ reproduction commands, test scope and limitations.
 | Mutation check | All five changes detected by their designated tests |
 | Halmos 0.3.3 with Z3 | Three symbolic checks passed, with two expiry paths, four token paths and three use case paths |
 | Compatibility | Both source copies, interface methods, ABI signatures and storage layout matched |
-| Ethereum fork | Executable runtime and getter checks passed at the recorded [Ethereum address](../README.md#mainnet-deployments) |
+| Historical verification | All seven 5.20.15 creation transactions, runtime fingerprints and pinned counter reads passed. BNB Smart Chain used separate receipt and state providers |
+| Ethereum fork | Executable runtime and getter checks passed at the recorded [Ethereum address](Deployments.md#version-52015) |
 
 The uncovered registry line was the explicit zero initialization of `count` in
 `revokeDelegationAddressUsingSubdelegation`. The manager revocation tests execute
@@ -26,5 +27,6 @@ report showed calls to register, replace and remove.
 
 The fork test used Ethereum block 26,710,889 (latest at the time of the check). The comparison excludes the final
 53 bytes of each runtime, which contain compiler metadata and its length.
-No other deployment in the address list was checked. This record describes local
-validation. The GitHub Actions workflow runs separately.
+That test covered Ethereum alone. The separate [historical build check](Deployments.md)
+compares the creation inputs, runtime code and pinned counter reads for all seven
+5.20.15 deployments. These are local results. GitHub Actions runs separately.
