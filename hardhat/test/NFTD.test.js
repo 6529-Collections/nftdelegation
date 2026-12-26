@@ -1,271 +1,106 @@
-const {
-  loadFixture,
-} = require("@nomicfoundation/hardhat-toolbox/network-helpers")
+const { loadFixture } = require("@nomicfoundation/hardhat-toolbox/network-helpers")
 const { expect } = require("chai")
 const { ethers } = require("hardhat")
 const fixturesDeployment = require("../scripts/fixturesDeployment.js")
 
-let signers
-let contracts
+const ALL = "0x8888888888888888888888888888888888888888"
+const END = ethers.MaxUint256
 
-describe("NFTDelegation tests", function () {
-  before(async function () {
-    ;({ signers, contracts } = await loadFixture(fixturesDeployment))
+async function fresh() {
+  const { contracts, signers } = await loadFixture(fixturesDeployment)
+  return {
+    registry: contracts.hhDelegation,
+    vault: signers.owner,
+    hot: signers.addr1,
+    second: signers.addr2,
+    manager: signers.addr3,
+  }
+}
+
+async function twoDelegates() {
+  const state = await fresh()
+  const { registry, hot, second } = state
+  for (const wallet of [hot, second]) {
+    await registry.registerDelegationAddress(ALL, wallet.address, END, 1, true, 0)
+  }
+  return state
+}
+
+describe("NFTDelegation", function () {
+  it("deploys the registry with the initial use case range", async function () {
+    const { registry } = await fresh()
+    expect(await registry.getAddress()).not.to.equal(ethers.ZeroAddress)
+    expect(await registry.useCaseCounter()).to.equal(999n)
   })
 
-  context("Verify Fixture", () => {
-    it("Contracts are deployed", async function () {
-      expect(await contracts.hhDelegation.getAddress()).to.not.equal(
-        ethers.ZeroAddress,
-      )
-    })
+  it("registers and revokes a global delegation", async function () {
+    const { registry, vault, hot } = await fresh()
+    const status = () => registry.retrieveGlobalStatusOfDelegation(vault.address, ALL, hot.address, 1)
+    expect(await status()).to.equal(false)
+    await registry.registerDelegationAddress(ALL, hot.address, END, 1, true, 0)
+    expect(await status()).to.equal(true)
+    await registry.revokeDelegationAddress(ALL, hot.address, 1)
+    expect(await status()).to.equal(false)
   })
 
-  context("Register Delegation", () => {
-    
-    // register a delegation using the owner address
-    it("#registerDelegation", async function () {
-      await contracts.hhDelegation.registerDelegationAddress(
-        "0x8888888888888888888888888888888888888888",
-        "0x03C6FcED478cBbC9a4FAB34eF9f40767739D1Ff7",
-        "1799339953",
-        "1",
-        "true",
-        "0",
-      )
-    })
+  it("lists both delegates in registration order and their delegator in reverse", async function () {
+    const { registry, vault, hot, second } = await twoDelegates()
+    expect(await registry.retrieveDelegationAddresses(vault.address, ALL, 1))
+      .to.deep.equal([hot.address, second.address])
+    for (const wallet of [hot, second]) {
+      expect(await registry.retrieveDelegators(wallet.address, ALL, 1)).to.deep.equal([vault.address])
+    }
+  })
 
-    // check the status of the delegation
-    it("#checkDelegationStatus", async function () {
-      const status = await contracts.hhDelegation.retrieveGlobalStatusOfDelegation(
-        signers.owner.address,
-        "0x8888888888888888888888888888888888888888",
-        "0x03C6FcED478cBbC9a4FAB34eF9f40767739D1Ff7",
-        "1",
-      )
-      expect(status).equal(true); 
-    })
-    
-  }) // end of register context
+  it("requires reciprocal consolidation records", async function () {
+    const { registry, vault, hot } = await fresh()
+    const linked = () => registry.checkConsolidationStatus(vault.address, hot.address, ALL)
+    await registry.registerDelegationAddress(ALL, hot.address, END, 999, true, 0)
+    expect(await linked()).to.equal(false)
+    await registry.connect(hot).registerDelegationAddress(ALL, vault.address, END, 999, true, 0)
+    expect(await linked()).to.equal(true)
+  })
 
-  context("Revoke Delegation", () => {
+  it("lets the manager revoke one purpose without changing the other", async function () {
+    const { registry, vault, hot, manager } = await fresh()
+    const writer = registry.connect(manager)
+    const status = (purpose) => registry.retrieveGlobalStatusOfDelegation(vault.address, ALL, hot.address, purpose)
+    await registry.registerDelegationAddress(ALL, manager.address, END, 998, true, 0)
+    for (const purpose of [2, 11]) {
+      await writer.registerDelegationAddressUsingSubDelegation(vault.address, ALL, hot.address, END, purpose, true, 0)
+      expect(await status(purpose)).to.equal(true)
+    }
+    await writer.revokeDelegationAddressUsingSubdelegation(vault.address, ALL, hot.address, 11)
+    expect(await status(11)).to.equal(false)
+    expect(await status(2)).to.equal(true)
+  })
 
-    // revoke the delegation registered on the previous context
-    it("#revokeDelegation", async function () {
-      await contracts.hhDelegation.revokeDelegationAddress(
-        "0x8888888888888888888888888888888888888888",
-        "0x03C6FcED478cBbC9a4FAB34eF9f40767739D1Ff7",
-        "1",
-      )
-    })
+  it("replays pair counts from logs without counting an update twice", async function () {
+    const { registry, vault, hot, second, manager } = await twoDelegates()
+    await registry.registerDelegationAddress(ALL, manager.address, END, 998, true, 0)
+    const writer = registry.connect(manager)
+    await writer.registerDelegationAddressUsingSubDelegation(vault.address, ALL, hot.address, END, 1, false, 7)
+    await writer.revokeDelegationAddressUsingSubdelegation(vault.address, ALL, second.address, 1)
+    await registry.updateDelegationAddress(ALL, hot.address, second.address, END, 1, true, 0)
 
-    // check the status of the delegation
-    it("#checkDelegationStatus", async function () {
-      const status = await contracts.hhDelegation.retrieveGlobalStatusOfDelegation(
-        signers.owner.address,
-        "0x8888888888888888888888888888888888888888",
-        "0x03C6FcED478cBbC9a4FAB34eF9f40767739D1Ff7",
-        "1",
-      )
-      expect(status).equal(false); 
-    })
-    
-  }) // end of revoke context
-
-  context("Register Multiple Delegations", () => {
-
-    // step1: register a delegation using the onwer address
-    it("#registerDelegation1", async function () {
-      await contracts.hhDelegation.registerDelegationAddress(
-        "0x8888888888888888888888888888888888888888",
-        "0x03C6FcED478cBbC9a4FAB34eF9f40767739D1Ff7",
-        "1799339953",
-        "1",
-        "true",
-        "0",
-      )
-    })
-
-    // step2: register a second delegation using the owner address
-    it("#registerDelegation2", async function () {
-      await contracts.hhDelegation.registerDelegationAddress(
-        "0x8888888888888888888888888888888888888888",
-        "0x5B38Da6a701c568545dCfcB03FcB875f56beddC4",
-        "1799339953",
-        "1",
-        "true",
-        "0",
-      )
-    })
-
-    // retrieve delegation addresses and check if the delegation address registered on step 1 exists
-    it("#retrieveDelegationAddresses", async function () {
-      const delegationAddresses = await contracts.hhDelegation.retrieveDelegationAddresses(
-        signers.owner.address,
-        "0x8888888888888888888888888888888888888888",
-        "1",
-      )
-      expect(delegationAddresses[0]).equal("0x03C6FcED478cBbC9a4FAB34eF9f40767739D1Ff7"); 
-    })
-
-    // retrieve delegation addresses and check if the delegation address registered on step 2 exists
-    it("#retrieveDelegationAddresses", async function () {
-      const delegationAddresses = await contracts.hhDelegation.retrieveDelegationAddresses(
-        signers.owner.address,
-        "0x8888888888888888888888888888888888888888",
-        "1",
-      )
-      expect(delegationAddresses[1]).equal("0x5B38Da6a701c568545dCfcB03FcB875f56beddC4"); 
-    })
-
-    // retrieve Delegators for the delegation address on step1 and check if the delegator exists
-    it("#retrieveDelegators", async function () {
-      const delegatorAddresses = await contracts.hhDelegation.retrieveDelegators(
-        "0x03C6FcED478cBbC9a4FAB34eF9f40767739D1Ff7",
-        "0x8888888888888888888888888888888888888888",
-        "1",
-      )
-      expect(delegatorAddresses[0]).equal(signers.owner.address); 
-    })
-
-    // retrieve Delegators for the delegation address on step2 and check if the delegator exists
-    it("#retrieveDelegators", async function () {
-      const delegatorAddresses = await contracts.hhDelegation.retrieveDelegators(
-        "0x5B38Da6a701c568545dCfcB03FcB875f56beddC4",
-        "0x8888888888888888888888888888888888888888",
-        "1",
-      )
-      expect(delegatorAddresses[0]).equal(signers.owner.address); 
-    })
-    
-  }) // end of multiple register context
-
-  context("Check Consolidation Status", () => {
-
-    // register a consolidation using the owner address to signers.addr1.address
-    it("#registerDelegationForConsolidation", async function () {
-      await contracts.hhDelegation.registerDelegationAddress(
-        "0x8888888888888888888888888888888888888888",
-        signers.addr1.address,
-        "1799339953",
-        "999",
-        "true",
-        "0",
-      )
-    })
-
-    // connect as signers.addr1.address and register a consolidation to owner address
-    it("#registerDelegationForConsolidation", async function () {
-      await contracts.hhDelegation.connect(signers.addr1).registerDelegationAddress(
-        "0x8888888888888888888888888888888888888888",
-        signers.owner.address,
-        "1799339953",
-        "999",
-        "true",
-        "0",
-      )
-    })
-
-    // check the Consolidation status
-    it("#checkConsolidation", async function () {
-      const status = await contracts.hhDelegation.checkConsolidationStatus(
-        signers.owner.address,
-        signers.addr1.address,
-        "0x8888888888888888888888888888888888888888",
-      )
-      expect(status).equal(true);
-    })
-
-  }) // end of consolidation test
-
-    context("Register a Delegation as Delegation Manager", () => {
-
-      // register signers.addr1.address as a delegation manager using the owner address 
-      it("#registerDelegationManager", async function () {
-        await contracts.hhDelegation.registerDelegationAddress(
-          "0x8888888888888888888888888888888888888888",
-          signers.addr1.address,
-          "1799339953",
-          "998",
-          "true",
-          "0",
-        )
-      })
-
-      // connect as the delegation manager and register a delegation on behalf of the delegator
-      it("#registerDelegationusingDelegationManager", async function () {
-        await contracts.hhDelegation.connect(signers.addr1).registerDelegationAddressUsingSubDelegation(
-          signers.owner.address,
-          "0x8888888888888888888888888888888888888888",
-          "0x617F2E2fD72FD9D5503197092aC168c91465E7f2",
-          "1799339953",
-          "2",
-          "true",
-          "0",
-        )
-      })
-
-      // check the status of the delegation
-      it("#checkDelegationStatus", async function () {
-        const status = await contracts.hhDelegation.retrieveGlobalStatusOfDelegation(
-          signers.owner.address,
-          "0x8888888888888888888888888888888888888888",
-          "0x617F2E2fD72FD9D5503197092aC168c91465E7f2",
-          "2",
-        )
-        expect(status).equal(true); 
-      })
-
-
-  }) // end of subdelegation test
-
-    context("Revoke a Delegation as Delegation Manager", () => {
-
-      // connect as the delegation manager and register a delegation on behalf of the delegator
-      it("#registerDelegationusingDelegationManager", async function () {
-        await contracts.hhDelegation.connect(signers.addr1).registerDelegationAddressUsingSubDelegation(
-          signers.owner.address,
-          "0x8888888888888888888888888888888888888888",
-          "0x617F2E2fD72FD9D5503197092aC168c91465E7f2",
-          "1799339953",
-          "11",
-          "true",
-          "0",
-        )
-      })
-
-      // check the status of the delegation
-      it("#checkDelegationStatus", async function () {
-        const status = await contracts.hhDelegation.retrieveGlobalStatusOfDelegation(
-          signers.owner.address,
-          "0x8888888888888888888888888888888888888888",
-          "0x617F2E2fD72FD9D5503197092aC168c91465E7f2",
-          "11",
-        )
-        expect(status).equal(true); 
-      })
-
-      // revoke the delegation registered at the pervious step using the delegation manager 
-      it("#registerDelegationusingDelegationManager", async function () {
-        await contracts.hhDelegation.connect(signers.addr1).revokeDelegationAddressUsingSubdelegation(
-          signers.owner.address,
-          "0x8888888888888888888888888888888888888888",
-          "0x617F2E2fD72FD9D5503197092aC168c91465E7f2",
-          "11",
-        )
-      })
-
-      // check the status of the delegation
-      it("#checkDelegationStatus", async function () {
-        const status = await contracts.hhDelegation.retrieveGlobalStatusOfDelegation(
-          signers.owner.address,
-          "0x8888888888888888888888888888888888888888",
-          "0x617F2E2fD72FD9D5503197092aC168c91465E7f2",
-          "11",
-        )
-        expect(status).equal(false); 
-      })
-
-    }) // end revoke as delegation manager
-
+    // This fixture follows one vault, collection and purpose. Expiry is absent from the logs.
+    const counts = new Map()
+    const names = []
+    for (const log of await registry.queryFilter("*")) {
+      const { name, args } = registry.interface.parseLog(log)
+      if (args.useCase !== 1n) continue
+      expect(args.delegator ?? args.from).to.equal(vault.address)
+      expect(args.collectionAddress).to.equal(ALL)
+      names.push(name)
+      const to = args.delegationAddress
+      if (name.startsWith("Register")) counts.set(to, (counts.get(to) ?? 0) + 1)
+      if (name.startsWith("Revoke")) counts.delete(to)
+    }
+    expect(names).to.deep.equal([
+      "RegisterDelegation", "RegisterDelegation", "RegisterDelegationUsingSubDelegation",
+      "RevokeDelegationUsingSubDelegation", "RevokeDelegation", "RegisterDelegation", "UpdateDelegation",
+    ])
+    expect([...counts]).to.deep.equal([[second.address, 1]])
+    expect(await registry.retrieveDelegationAddresses(vault.address, ALL, 1)).to.deep.equal([...counts.keys()])
+  })
 })
