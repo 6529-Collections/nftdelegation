@@ -23,7 +23,7 @@ about current NFT ownership or whether the timestamp lies in the future.
 
 The vault calls `revokeDelegationAddress(C, D, U)` to remove **every** row for this
 pair and scope, including repeated registrations and different tokens. There is no
-single-token revoke. Re-register any rows that should remain.
+single-token revoke. Re-register the grants you want to keep.
 
 <a id="updateDelegationAddress"></a>
 
@@ -71,8 +71,8 @@ Revoking the manager leaves those grants in place.
 
 ## Consolidation
 
-For use case 999, wallet A registers B and B registers A. Each direction may name
-the collection or all collections. Removing one direction ends the link unless another
+For use case 999, wallet A registers B and B registers A. Each wallet can name
+the specific collection or all collections. Removing one direction ends the link unless another
 matching grant covers it. See [consolidation reads](Retrieve_Functions.md#checkConsolidationStatus).
 
 ## Incoming locks

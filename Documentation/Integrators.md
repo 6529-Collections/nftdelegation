@@ -1,7 +1,8 @@
 # Integrating NFTDelegation
 
-An application chooses which rights a row conveys. 6529 now reads its own delegation and
-consolidation state from 6529chain. This guide is for independent users of NFTDelegation.
+Your application decides which NFTDelegation grants to honor. Independent apps
+can still use the registry. 6529 reads delegation and consolidation state from
+6529chain.
 
 ## Example policy for a mint
 
@@ -17,7 +18,7 @@ forge test --match-contract IntegrationTest -vvvv
 1. Bind the registry and token collection to the intended network. Use the connected caller
    as the delegate. For an off-chain service, authenticate the wallet first.
 2. Read `ownerOf(tokenId)` from the collection. Use the current owner as the vault.
-   A transfer changes whose grants matter. An unknown token may make the collection revert.
+   A transfer changes whose grants matter. Handle a revert from `ownerOf` for an unknown token.
 3. Read `retrieveDelegationAddressesTokensIDsandExpiredDates(vault, collection, 2)`.
    At the same index require the expected delegate, expiry strictly after the block time,
    and either the all-tokens flag or the requested token ID.

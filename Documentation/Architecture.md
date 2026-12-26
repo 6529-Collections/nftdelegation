@@ -7,8 +7,9 @@ claims by wallets. Each integrating application chooses what to honor.
 ## Data model
 
 A **delegator** (vault) grants a **delegate** (hot wallet) a purpose on a collection.
-A **manager** can write on the delegator's behalf. An **operator** in an event is the
-transaction caller, which may be the manager.
+A **manager** can write on the delegator's behalf. The **operator** is the wallet
+that calls the registry. In a manager event, `from` identifies the manager and
+`delegator` identifies the vault.
 
 | Index | Packed key, in order | Array entry |
 | --- | --- | --- |
@@ -48,7 +49,7 @@ verifies the referenced names against the test sources.
 | Active lists pack matches and pad with zero addresses | `testExpiryCompactsAndPadsWithoutDeleting` |
 | Repeated pairs return aligned details and revoke as a group | `testRepeatedPairRetainsAlignedRowsUntilRevocation` |
 | Latest means latest stored registration, even if expired | `testLatestUsesRegistrationTimeEvenAfterExpiry` |
-| The first 999 purposes are available and anyone may raise the limit | `testUseCaseBoundsAndPublicCounter` |
+| The first 999 purposes are available and anyone can raise the limit | `testUseCaseBoundsAndPublicCounter` |
 | Managers act for the vault within collection scope | `testScopedManagerAndRevocation` |
 | The all-collections manager grant applies across collections | `testGlobalManagerUsesVaultAndClearsAllPairRows` |
 | Manager authority persists until revoked | `testManagerGrantIsPresenceBasedUntilRevoked` |

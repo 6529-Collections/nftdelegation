@@ -1,47 +1,59 @@
-
 # Code of Conduct
 
 ## Our Pledge
 
-In the interest of fostering and building open-source standards for the broader community both maintainers and contributors pledge to make participation to the NFTDelegation project and the community around it a harassment-free experience for everyone, **irrespective of:** age, body size, disability, ethnicity, gender identity and expression, level of experience, nationality, personal appearance, race, religion, or sexual identity and orientation.
-
-Let's build for the community!
+Maintainers and contributors pledge to keep NFTDelegation and its community
+free from harassment. Everyone deserves that protection, regardless of age,
+body size, disability, ethnicity, gender identity and expression, or experience.
+It applies equally regardless of nationality, personal appearance, race,
+religion, or sexual identity and orientation.
 
 ## Our Standards
 
-Let's foster a positive environment by:
+- Use welcoming and inclusive language.
+- Respect different viewpoints and opinions.
+- Accept constructive criticism graciously.
+- Put the interests of the project and its community first.
+- Show empathy for other community members.
 
->* Using welcoming and inclusive language
->* Being respectful of differing viewpoints and opinions
->* Gracefully accepting constructive criticism
->* Focusing on what is best for the project and the community
->* Showing empathy towards other community members
+The following behaviour violates this code.
 
-Let's avoid unacceptable behaviour, such as:
-
->* The use of sexualized language or imagery and unwelcome sexual attention or advances
->* Trolling, insulting/derogatory comments, and personal or political attacks
->* Public or private harassment
->* Publishing others' private information, such as a physical or electronic address, without explicit permission
->* Any other type of conduct which could reasonably be considered inappropriate in a professional setting
+- Using sexualized language or imagery.
+- Giving someone unwelcome sexual attention or making unwelcome sexual advances.
+- Trolling, insulting or disparaging others, or making personal or political attacks.
+- Harassing anyone in any setting, including public discussions and direct messages.
+- Publishing someone else's nonpublic information, such as a physical or electronic address, without explicit permission.
+- Any other conduct that a reasonable person would consider inappropriate in a professional setting.
 
 ## Our Responsibilities
 
-Maintainers of the project are responsible for clarifying the standards of acceptable behaviour and are expected to take appropriate and fair corrective judgements and take actions in response to any instances of unacceptable behaviour.
+Maintainers explain the standards and take fair, appropriate corrective action
+when someone violates them. They have the authority and responsibility to
+remove, edit or reject contributions that violate this code. This includes
+comments, commits, code, wiki edits and issues.
 
-Project maintainers have the right and responsibility to remove, edit, or reject comments, commits, code, wiki edits, issues, and other contributions that are not aligned to this Code of Conduct, or to ban temporarily or permanently any contributor for other behaviours that they deem inappropriate, threatening, offensive, or harmful.
+Maintainers decide when a temporary or permanent ban is appropriate. They can
+ban a contributor for behaviour they consider inappropriate, threatening,
+offensive or harmful.
 
 ## Scope
 
-This Code of Conduct applies both within the project's space, but also in public spaces when an individual is representing the project or its community. Examples of representing a project or community include posting via an official social media account, or acting as an appointed representative at an online or offline event. Representation for the project may be further defined and clarified by project maintainers.
+This code applies in project spaces and in public when someone represents
+NFTDelegation or its community. Examples include posting from an official social
+media account and serving as an appointed representative at an event online
+or in person. Maintainers can clarify what counts as representing the project.
 
 ## Enforcement
 
-Instances of abusive, harassing, or otherwise unacceptable behaviour may be reported by contacting:
-* on Twitter [@punk6529](https://twitter.com/punk6529) or Discord [6529#4247](https://discord.com/users/6529#4247) - Project Initiator
-* on Discord [skynet2030#8875](https://discord.com/users/skynet2030#8875)  - Project Maintainer
+To report abuse, harassment or other unacceptable behaviour, contact either person below.
 
-All cases on reposted complaints will be reviewed and investigated and result in a response or corrective action(s) deemed necessary and appropriate to the circumstances. _By default confidentiality in regards to the reporter of an incident will be maintained_. Further details of specific enforcement policies may be posted separately.
+- Contact the project initiator at [@punk6529](https://twitter.com/punk6529) on Twitter or [6529#4247](https://discord.com/users/6529#4247) on Discord
+- Contact the project maintainer at [skynet2030#8875](https://discord.com/users/skynet2030#8875) on Discord
+
+Maintainers review and investigate every report. They respond or take corrective
+action as the circumstances warrant. By default, they keep the reporter's
+identity confidential. Maintainers can publish further details of enforcement
+policies separately.
 
 ## Attribution
 

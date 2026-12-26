@@ -1,6 +1,6 @@
 # Validation record
 
-Local run on 26 December 2026 against the unchanged registry source from
+The local tests on 26 December 2026 used the unchanged registry source from
 [06db2ac](https://github.com/6529-Collections/nftdelegation/commit/06db2ac1825962b22dc0dc940ebd6bc1e84196ab).
 The source header identifies version 5.20.15. See [testing](Testing.md) for
 reproduction commands, test scope and limitations.

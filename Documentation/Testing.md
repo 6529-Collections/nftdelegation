@@ -24,7 +24,7 @@ the code. Use `forge test --rerun` to rerun the last failures.
 | Authority | [Authority](../test/Authority.t.sol) | Manager scope, both manager events, locks, reciprocal consolidation |
 | Integration | [Integration](../test/Integration.t.sol) | The [compiled example](../examples/MintEligibility.sol) against a simulated collection and the actual registry |
 | Stateful invariant | [Handler and model](../test/RegistryInvariant.t.sol) | Independent pair counts and both wallet indexes after each operation |
-| Client and replay | [Hardhat](../hardhat/test/NFTD.test.js) | ethers calls, isolated fixtures and log replay for a single vault and purpose |
+| Client and replay | [Hardhat](../hardhat/test/NFTD.test.js) | ethers calls, a fresh fixture per scenario and log replay for one vault and purpose |
 | Symbolic | [Halmos harness](../symbolic/RegistrySymbolic.t.sol) | Initial numeric range and one-row expiry and token predicates |
 | Fork | [Ethereum](../fork/Ethereum.t.sol) | Executable runtime comparison and sample reads from Ethereum mainnet |
 

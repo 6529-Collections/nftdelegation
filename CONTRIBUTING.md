@@ -1,17 +1,19 @@
 # Contributing to NFTDelegation
 
-:+1::tada: Welcome! and thanks for taking the time to contribute! :tada::+1:
-
-The following is a set of guidelines for contributing to the project, hosted at [NFTDelegation](https://github.com/6529-Collections/nftdelegation). These are mostly guidelines, not rules. Use your best judgment, and feel free to propose changes using pull requests.
+You can help by reporting a bug, improving the documentation or proposing a
+change to [NFTDelegation](https://github.com/6529-Collections/nftdelegation).
+Use your judgment when applying these guidelines.
 
 
 ## Code of Conduct
 
-Let's respect everyone participating to this project and promote a harassment-free experience for everyone. NFTDelegation is governed by the following [Code of Conduct](CODE_OF_CONDUCT.md). By participating, you are expected to uphold this code.
+Respect other contributors and follow the [Code of Conduct](CODE_OF_CONDUCT.md).
 
 ## Getting Started
 
-For ordinary changes, discuss the proposal in an issue before opening a pull request.
+Discuss your proposal in an issue before opening a pull request, especially
+for changes to core functionality or compatibility. Report sensitive findings
+through a confidential channel as described under [Issues](#issues).
 
 Read the [quickstart](Documentation/Sample_Test_Cases.md) and run the [test suites](Documentation/Testing.md).
 Keep the [rule map](Documentation/Architecture.md) in sync with Solidity tests. For a registry change,
@@ -22,21 +24,35 @@ checks you ran and any gaps in the pull request. A source change cannot update a
 
 For a public bug report, include the network, contract address, block number,
 call, expected result and observed result. Use a local example if the original
-call involves private information.
+call contains sensitive information.
 
 For sensitive findings, contact a [maintainer](#maintainers) privately to arrange
 a reporting channel. Keep details out of public issues and pull requests.
 Never share wallet secrets or provider credentials.
 
+## Check the writing
+
+Every pull request runs [6529 Writer v0.10.2](https://github.com/6529-Collections/6529-writer/tree/v0.10.2)
+on all Markdown files. The [configuration](.6529-writer.json) assigns a voice
+to each path. The default is technical.
+
+With Python 3.10 or later, pip and Git, run these commands from the repository root.
+
+```sh
+python -m pip install "git+https://github.com/6529-Collections/6529-writer@v0.10.2"
+6529-writer check --config .6529-writer.json
+python tools/check_docs.py
+```
+
+Strict findings fail the writing check. Review each advisory in context.
+Keep contract terms and names accurate. The last command checks links and
+the mapping between documented rules and Solidity tests.
+
 ## Pull Requests
 
-In general, each PR should:
-
-- Address a single concern in the least number of changed lines as possible
-- Add or update tests for fixed or changed functionality
-- Address whitespace/style issues in standalone PRs, not combined with other changes
-
-For changes that address core functionality, or would require breaking changes, it's best to open an issue to discuss your proposal first.
+- Keep each pull request focused on one change.
+- Add or update tests when you fix a bug or change behaviour.
+- Submit unrelated formatting changes separately.
 
 ## Maintainers
 
@@ -54,4 +70,5 @@ Maintainers actively support the project, have admin access to the repo, and rev
 - [skyn3t2030](https://github.com/skyn3t2030)
 
 ## Consumers
+
 See the [integration guide](Documentation/Integrators.md) for independent applications.
