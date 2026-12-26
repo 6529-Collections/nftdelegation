@@ -1,258 +1,98 @@
-# NFT Delegation Smart Contract
-## Write functions
-[How to register a Delegation Address?](#registerDelegationAddress)  
-[How to register a Delegation Address using an address with sub-delegation rights?](#registerDelegationAddressUsingSubDelegation)\
-[How to revoke a Delegation Address?](#revokeDelegationAddress)\
-[How to revoke a Delegation Address using an address with sub-delegation rights?](#revokeDelegationAddressUsingSubdelegation)\
-[How to register multiple Delegation Addresses?](#batchDelegations)\
-[How to revoke multiple Delegation Addresses?](#batchRevocations)\
-[How to update a Delegation Address?](#updateDelegationAddress)\
-[How to globally lock my hot wallet?](#setGlobalLock)\
-[How to lock my hot wallet on a collection?](#setCollectionLock)\
-[How to lock my hot wallet on a specific usecase on a collection?](#setCollectionUsecaseLock)
+# Writing to the registry
 
-<div id='registerDelegationAddress'/>
+Use [INFTDelegationWrite](../smart_contracts/INFTDelegationWrite.sol) for exact Solidity
+declarations. Below, `C` means the collection address, `D` the delegate address and `U` the
+[use case](Use_Cases.md). All numbers, including use cases and token IDs, are `uint256`.
+`expiry` is an absolute Unix timestamp in seconds. `all` and `locked` are booleans.
 
-### How to register a Delegation Address?
+## Direct writes
 
-<b>Purpose:</b> The registerDelegationAddress() function registers a new delegation Address.
+<a id="registerDelegationAddress"></a>
 
-<b>Description:</b> The function takes six parameters: _collectionAddress, _delegationAddress, _expiryDate, _useCase, _allTokens and _tokenid. The _collectionAddress parameter is the address of the collection that the delegation address will be registered. The _delegationAddress parameter is the address to register. The _expiryDate parameter sets the expiry date of the delegation, after that date the delegation is not active. The _useCase parameter is the type of delegation to register. The _allTokens parameter can take two statuses (true/false), if true it registers the delegation for all collection tokens owned by the delegator, if false then it refers to a specific token that is set on the _tokenid parameter. The _tokenid parameter is the ID of the token to register the delegation for.
+### How to register a delegation address
 
-<b>Notes:</b> 
-  * To register a delegation Address for all collections the value of parameter _collectionAddress should be set to 0x8888888888888888888888888888888888888888.
-  * To delegate for all tokens owned set the _allTokens parameter to true, otherwise, by setting _allTokens to false the delegation refers only to the token id set in the _tokenid parameter
+The vault calls `registerDelegationAddress(C, D, expiry, U, all, tokenId)`.
+Use `true, 0` for all tokens or `false, tokenId` for a specific token, including token zero.
+For all collections use `0x8888888888888888888888888888888888888888`.
+Each call appends a row. The recipient's locks apply. A successful call says nothing
+about current NFT ownership or whether the timestamp lies in the future.
 
-<!-- end of the list -->
+<a id="revokeDelegationAddress"></a>
 
-    /**
-      * @dev Registers a new delegation address.
-      * @param _collectionAddress The address of a specific collection.
-      * @param _delegationAddress The delegation address.
-      * @param _expiryDate The expiry date of the delegation.
-      * @param _useCase The type of delegation.
-      * @param _allTokens Refers to all tokens owned by a delegator or a specific token.
-      * @param _tokenid The ID of the token to register the delegation for. 
-    */
- 
-    function registerDelegationAddress(
-      address _collectionAddress,
-      address _delegationAddress,
-      uint256 _expiryDate,
-      uint8 _useCase
-      bool _allTokens,
-      uint256 _tokenid
-    ) public;
-    
-<div id='registerDelegationAddressUsingSubDelegation'/>
+### Revoke
 
-### How to register a Delegation Address using an address with sub-delegation rights?
+The vault calls `revokeDelegationAddress(C, D, U)` to remove **every** row for this
+pair and scope, including repeated registrations and different tokens. There is no
+single-token revoke. Re-register any rows that should remain.
 
-<b>Purpose:</b> The registerDelegationAddressUsingSubDelegation() function registers a new delegation Address by taking into consideration the sub-delegation rights given by a delegator to a specific delegation Address.
+<a id="updateDelegationAddress"></a>
 
-<b>Description:</b> The function takes seven parameters: _delegatorAddress, _collectionAddress, _delegationAddress, _expiryDate, _useCase, _allTokens and _tokenid. The _delegatorAddress parameter is the address of the delegator who gave sub-delegation rights to the address that will execute this function. The _collectionAddress parameter is the address of the collection that the delegation will be registered. The _delegationAddress parameter is the address to register. The _expiryDate parameter sets the expiry date of the delegation, after that date the delegation is not active. The _useCase parameter is the type of delegation to register. The _allTokens parameter can take two status (true/false), if true it registers the delegation for all collection tokens owned by the delegator, if false then it refers to a specific token that is set on the _tokenid parameter. The _tokenid parameter is the ID of the token to register the delegation for. 
+### Replace
 
-    /**
-      * @dev Registers a new delegation address from a hot wallet that has sub-delegation rights.
-      * @param _delegatorAddress The address of the delegator who gave sub-delegation rights.
-      * @param _collectionAddress The address of a specific collection.
-      * @param _delegationAddress The delegation address.
-      * @param _expiryDate The expiry date of the delegation.
-      * @param _useCase The type of delegation.
-      * @param _allTokens Refers to all tokens owned by a delegator or a specific token.
-      * @param _tokenid The ID of the token to register the delegation for. 
-     */
+`updateDelegationAddress(C, oldDelegate, newDelegate, expiry, U, all, tokenId)`
+revokes the old pair and registers one row for the new pair. The two steps are atomic.
+An absent old pair does not prevent registration. Existing rows for a different new
+delegate remain. To change collections or use cases, revoke and register separately.
 
-    function registerDelegationAddressUsingSubDelegation(
-        address _delegatorAddress,
-        address _collectionAddress,
-        address _delegationAddress,
-        uint256 _expiryDate,
-        uint8 _useCase
-        bool _allTokens,
-        uint256 _tokenid
-    ) public;
+<a id="batchDelegations"></a>
+<a id="batchRevocations"></a>
 
-<div id='revokeDelegationAddress'/>
+### Batches
 
-### How to revoke a Delegation Address?
+- `batchDelegations(collections, delegates, expiries, useCases, allTokens, tokenIds)`
+- `batchRevocations(collections, delegates, useCases)`
 
-<b>Purpose:</b> The revokeDelegationAddress() function revokes the delegation rights given to a delegation address on a specific use case for a specific collection.
+Pass equally sized arrays of up to five entries. Each index describes one direct call.
+The collection array controls the loop. An empty array does nothing, shorter companion
+arrays cause an out-of-bounds revert and extra companion values are ignored.
+If any entry reverts, the entire batch rolls back.
 
-<b>Description:</b> The function takes three parameters: _collectionAddress, _delegationAddress and _useCase. The _collectionAddress parameter is the address of the collection that the delegation will be revoked. The _delegationAddress parameter is the address that will be revoked. The _useCase parameter is the type of delegation that will be revoked. 
+## Delegation management
 
-      /**
-        * @dev Revokes a delegation address.
-        * @param _collectionAddress The address of a specific collection.
-        * @param _delegationAddress The delegation address.
-        * @param _expiryDate The expiry date of the delegation.
-        * @param _useCase The type of delegation.
-      */
+<a id="registerDelegationAddressUsingSubDelegation"></a>
 
-      function revokeDelegationAddress(
-          address _collectionAddress,
-          address _delegationAddress,
-          uint8 _useCase
-      ) public;
+### How to register a delegation address using an address with sub-delegation rights
 
-<div id='revokeDelegationAddressUsingSubdelegation'/>
+1. The vault registers the manager as `D` with use case 998 for the intended collection
+   or all collections. Grant this role only to a wallet trusted to manage other grants.
+2. The manager calls
+   `registerDelegationAddressUsingSubDelegation(vault, C, D, expiry, U, all, tokenId)`.
+   The resulting row belongs to the vault. The same locks and use case bounds apply.
 
-### How to revoke a Delegation Address using an address with sub-delegation rights?
+<a id="revokeDelegationAddressUsingSubdelegation"></a>
 
-<b>Purpose:</b> The revokeDelegationAddressUsingSubdelegation() function revokes the delegation rights given to a delegation address on a specific use case for a specific collection by taking into consideration the sub-delegation rights given by a delegator to a specific delegation Address.
+The manager can call `revokeDelegationAddressUsingSubdelegation(vault, C, D, U)`.
+Note the lowercase **d** in `Subdelegation` for revocation.
 
-<b>Description:</b> The function takes four parameters: _delegatorAddress, _collectionAddress, _delegationAddress and _useCase. The _delegatorAddress parameter is the address of the delegator who gave sub-delegation rights to the address that will execute this function. The _collectionAddress parameter is the address of the collection that the delegation will be revoked. The _delegationAddress parameter is the address that will be revoked. The _useCase parameter is the type of delegation that will be revoked. 
+Manager authority depends on a 998 record being present. The registry does not enforce
+its expiry or token scope for these writes. To end authority, revoke the applicable
+998 entries, including any all-collections grant. Review grants already made separately.
+Revoking the manager leaves those grants in place.
 
-      /**
-        * @dev Revokes a delegation address from a delegator using sub-delegation rights.
-        * @param _delegatorAddress The address of the delegator who gave sub-delegation rights.
-        * @param _collectionAddress The address of a specific collection.
-        * @param _delegationAddress The delegation address.
-        * @param _useCase The type of delegation.
-      */
+## Consolidation
 
-      function revokeDelegationAddressUsingSubdelegation(
-          address _delegatorAddress,
-          address _collectionAddress,
-          address _delegationAddress,
-          uint8 _useCase
-      ) public;
+For use case 999, wallet A registers B and B registers A. Each direction may name
+the collection or all collections. Removing one direction ends the link unless another
+matching grant covers it. See [consolidation reads](Retrieve_Functions.md#checkConsolidationStatus).
 
-<div id='batchDelegations'/>
+## Incoming locks
 
-### How to register multiple Delegation Addresses?
+The prospective recipient sets its own locks. Pass `false` to unset the same lock.
+Locks affect future registrations and leave existing records in place.
 
-<b>Purpose:</b> The batchDelegations() function registers delegation rights to 1 to 5 delegation addresses on various use cases of different collections.
+<a id="setGlobalLock"></a>
+<a id="setCollectionLock"></a>
+<a id="setCollectionUsecaseLock"></a>
 
-<b>Description:</b> The function takes six parameters:  _collectionAddresses[], _delegationAddresses[], _expiryDates[], _useCases[], _allTokens[] and _tokenids[]. The _collectionAddresses[] parameter is an array that includes the collection addresses for each one of the delegation addresses that will be registered. The _delegationAddresses[] parameter is an array that includes the delegation addresses that will be registered for each one of the collection addresses. The _expiryDates[] parameter is an array that includes the expiry date for each one of the delegations. The _useCases[] parameter is an array that includes the type of a delegation that will be registered. The _allTokens parameter is an array that refers to the delegated tokens of each collection. The _tokenids[] parameter is an array that specifies the token id assigned to a delegation.
+| Call | Scope |
+| --- | --- |
+| `setGlobalLock(locked)` | All incoming registrations |
+| `setCollectionLock(C, locked)` | The named collection. Using the all-collections address sets the global lock |
+| `setCollectionUsecaseLock(C, U, locked)` | The specified use case for C. With the all-collections address, the use case across collections. With use case 1, delegates to the collection lock |
 
-<b>Notes:</b> All Arrays used when calling this function should have the same length to avoid transaction execution failure or the registration of partial delegations.
+## Use case counter
 
-      /**
-        * @dev Registers 1 to 5 delegation addresses to a delegator.
-        * @param _collectionAddresses[] The addresses of specific collections.
-        * @param _delegationAddresses[] The delegation addresses.
-        * @param _expiryDates[] The expiry date of each delegation.
-        * @param _useCases[] The type of each delegation.
-        * @param _allTokens[] Refers to all tokens owned by a delegator or a specific token.
-        * @param _tokenids[] The ID of the token to register the delegation for. 
-      */
+`updateUseCaseCounter()` increments the public upper bound by one. Anyone can call
+it. Read `useCaseCounter()` on the registry to see the current value.
 
-      function batchDelegations(
-          address[] _ collectionAddresses,
-          address[] _ delegationAddresses,
-          uint256[] _ expiryDates,
-          uint8[] _useCases,
-          bool[] _allTokens,
-          uint256[] _tokenids
-      ) public;
-
-<div id='batchRevocations'/>
-
-### How to revoke multiple Delegation Addresses?
-
-<b>Purpose:</b> The batchRevocations() function revokes the delegation rights given to 1 to 5 delegation addresses on various use cases of different collections.
-
-<b>Description:</b> The function takes three parameters:  _collectionAddresses[], _delegationAddresses[] and _useCases[]. The _collectionAddresses parameter is an array that includes the collection addresses for each one of the delegation addresses that will be revoked. The _delegationAddresses parameter is an array that includes the delegation addresses for each one of the collection addresses that will be revoked. The _useCases parameter is an array that includes the types of delegations that will be revoked.
-
-<b>Notes:</b> All Arrays used when calling this function should have the same length to avoid transaction execution failure or the revocation of partial delegations.
-
-      /**
-        * @dev Revokes 1 to 5 delegation addresses from a delegator.
-        * @param _collectionAddresses[] The addresses of specific collections.
-        * @param _delegationAddresses[] The delegation addresses.
-        * @param _ useCases[] The types of delegations.
-      */
-
-      function batchRevocations(
-          address[] _ collectionAddresses,
-          address[] _ delegationAddresses,
-          uint8[] _ useCases
-      ) public;
-
-<div id='updateDelegationAddress'/>
-
-### How to update a Delegation Address?
-
-<b>Purpose:</b> The updateDelegationAddress() function updates a delegation Address.
-
-<b>Description:</b> The function takes seven parameters: _collectionAddress, _olddelegationAddress, _newdelegationAddress, _expiryDate, _useCase, _allTokens and _tokenid. The _collectionAddress parameter is the address of the collection that the new delegation will be registered. The _olddelegationAddress parameter is the address that will be removed.  The _newdelegationAddress parameter is the address to register. The _expiryDate parameter sets the expiry date of the delegation, after that date the delegation is not active. The _useCase parameter is the type of delegation to register. The _allTokens parameter can take two statuses (true/false), if true it registers the delegation for all collection tokens owned by the delegator, otherwise, if false then it refers to a specific token that is set on the _tokenid parameter. The _tokenid parameter is the ID of the token to register the delegation for. 
-
-      /**
-        * @dev Updates a delegation address.
-        * @param _collectionAddress The address of a specific collection.
-        * @param _olddelegationAddress The previous delegation address.
-        * @param _newdelegationAddress The new delegation address.
-        * @param _expiryDate The expiry date of the delegation.
-        * @param _useCase The type of delegation.
-        * @param _allTokens Refers to all tokens owned by a delegator or a specific token.
-        * @param _tokenid The ID of the token to register the new delegation for.
-      */
-
-      function updateDelegationAddress(
-          address _collectionAddress,
-          address _olddelegationAddress,
-          address _newdelegationAddress,
-          uint256 _expiryDate,
-          uint8 _useCase
-          bool _allTokens,
-          uint256 _tokenid
-      ) public;
-
-<div id='setGlobalLock'/>
-
-### How to globally lock my hot wallet?
-
-<b>Purpose:</b> The setGlobalLock() function locks the wallet address that executes the transaction to prevent any delegation registration of it on any use case on any collection.
-
-<b>Description:</b> The function takes one parameter:  _status. The _status parameter is a bool value (true/false), if _status = true the wallet address locks itself, if _status = false the wallet address unlocks.
-
-      /**
-        * @dev Locks a wallet address globally.
-        * @param _status The lock status of the wallet address.
-      */
-
-      function setGlobalLock(
-          bool _status
-      ) public;
-
-<div id='setCollectionLock'/>
-
-### How to lock my hot wallet on a collection?
-
-<b>Purpose:</b> The setCollectionLock() function locks the wallet address that executes the transaction to prevent any registration of it on a specific collection.
-
-<b>Description:</b> The function takes two parameters:  _collectionAddress and _status. The _collectionAddress parameter is the address of the collection that the wallet address will be locked/unlocked. The _status parameter is a bool value (true/false), if _status = true the wallet address locks itself, if _status = false the wallet address unlocks.
-
-      /**
-        * @dev Locks a wallet address on a specific collection.
-        * @param _collectionAddress The address of a specific collection.
-        * @param _status The lock status of the wallet address.
-      */
-
-      function setCollectionLock(
-          address _collectionAddress,
-          bool _status
-      ) public;
-
-<div id='setCollectionUsecaseLock'/>
-
-### How to lock my hot wallet on a specific usecase on a collection?
-
-<b>Purpose:</b> The setCollectionUsecaseLock() function locks the wallet address that executes the transaction to prevent any registration of it on a specific usecase on a specific collection.
-
-<b>Description:</b> The function takes three parameters:  _collectionAddress, _useCase and _status. The _collectionAddress parameter is the address of the collection that the wallet address will be locked/unlocked. The _useCase parameter is the type for which the wallet address will be locked/unlocked. The _status parameter is a bool value (true/false), if _status = true the wallet address locks itself, if _status = false the wallet address unlocks.
-
-      /**
-        * @dev Locks a wallet address on a specific usecase on a specific collection.
-        * @param _collectionAddress The address of a specific collection.
-        * @param _useCase The type for which the wallet address will be locked/unlocked.
-        * @param _status The lock status of the wallet address.
-      */
-
-      function setCollectionUsecaseLock(
-          address _collectionAddress,
-          uint8 _useCase,
-          bool _status
-      ) public;
-
+See the [read reference](Retrieve_Functions.md) and [event model](Architecture.md).
