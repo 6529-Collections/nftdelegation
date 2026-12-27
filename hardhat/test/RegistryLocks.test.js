@@ -1,5 +1,6 @@
 const { loadFixture } = require("@nomicfoundation/hardhat-toolbox/network-helpers")
 const { expect } = require("chai")
+const { ethers } = require("hardhat")
 const {
   ALL_COLLECTIONS,
   MEMES,
@@ -154,12 +155,21 @@ describe("Registry locks", function () {
 
   context("Lock status functions", () => {
     // What each function returns for the minting use case on The Memes
-    const statuses = async () => ({
-      global: await registry.retrieveGlobalLockStatus(hot),
-      collection: await registry.retrieveCollectionLockStatus(MEMES, hot),
-      useCase: await registry.retrieveCollectionUseCaseLockStatus(MEMES, hot, MINTING),
-      oneCall: await registry.retrieveCollectionUseCaseLockStatusOneCall(MEMES, hot, MINTING),
-    })
+    const statuses = async () => {
+      const collectionKey = ethers.solidityPackedKeccak256(["address", "address"], [MEMES, hot.address])
+      const useCaseKey = ethers.solidityPackedKeccak256(
+        ["address", "address", "uint256"],
+        [MEMES, hot.address, MINTING]
+      )
+      const global = await registry.retrieveGlobalLockStatus(hot)
+      const collection = await registry.retrieveCollectionLockStatus(MEMES, hot)
+      const useCase = await registry.retrieveCollectionUseCaseLockStatus(MEMES, hot, MINTING)
+      expect(await registry.globalLock(hot)).to.equal(global)
+      expect(await registry.collectionLock(collectionKey)).to.equal(collection)
+      expect(await registry.collectionUsecaseLock(useCaseKey)).to.equal(useCase)
+      const oneCall = await registry.retrieveCollectionUseCaseLockStatusOneCall(MEMES, hot, MINTING)
+      return { global, collection, useCase, oneCall }
+    }
     const none = {
       global: false,
       collection: false,
