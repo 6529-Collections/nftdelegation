@@ -24,11 +24,15 @@ jobs:
         with:
           version: v1.7.1
       - run: python tools/check_docs.py
-      - run: forge fmt --check test examples fork symbolic
+      - run: python -m unittest discover -s tools
+      - run: python tools/predicates.py inventory
+      - run: forge fmt --check test examples fork symbolic gas
       - run: forge build
       - run: python tools/check_contract.py
       - run: forge build smart_contracts/DelegationManagement.sol --use 0.8.18 --out cache/deployment --cache-path cache/solc-018
       - run: python tools/check_deployments.py
+      - run: python tools/registry_suite.py
+      - run: FOUNDRY_PROFILE=gas forge test -vv
       - run: forge test
       - run: forge coverage --no-match-test "^invariant" --report lcov --report summary
       - run: python tools/check_coverage.py
@@ -66,4 +70,5 @@ jobs:
           version: v1.7.1
       - run: FOUNDRY_PROFILE=deep forge test
       - run: python -m pip install halmos==0.3.3
-      - run: FOUNDRY_PROFILE=symbolic halmos --no-status --contract RegistrySymbolic --forge-build-out out-symbolic --solver z3
+      - run: python tools/check_symbolic.py
+      - run: python tools/predicates.py run

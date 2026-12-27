@@ -23,7 +23,7 @@ even after expiry. Revoke those records to remove them.
 | Verify the deployed registry | [Source](smart_contracts/DelegationManagement.sol), [creation transactions and compiler settings](Documentation/Deployments.md), [pinned reads](Documentation/deployments.json) |
 | Understand permissions | [Architecture and rules](Documentation/Architecture.md), [use cases](Documentation/Use_Cases.md), [writes](Documentation/Write_Functions.md) |
 | Integrate an app | [Read reference](Documentation/Retrieve_Functions.md), [integrator guide](Documentation/Integrators.md), [compiled example](examples/MintEligibility.sol), [ABI and storage](test/snapshots/registry.txt) |
-| Reproduce the checks | [Sample cases](Documentation/Sample_Test_Cases.md), [testing and limitations](Documentation/Testing.md), [validation record](Documentation/Validation.md) |
+| Reproduce the checks | [Sample cases](Documentation/Sample_Test_Cases.md), [testing and limitations](Documentation/Testing.md), [27 December validation record](Documentation/Validation.md) |
 | Report a problem or contribute | [Reporting](CONTRIBUTING.md#issues) and [pull requests](CONTRIBUTING.md#pull-requests) |
 
 ## Quickstart

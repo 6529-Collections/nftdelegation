@@ -29,3 +29,6 @@ test = "fork"
 test = "symbolic"
 out = "out-symbolic"
 cache_path = "cache-symbolic"
+
+[profile.gas]
+test = "gas"
