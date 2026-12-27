@@ -1,0 +1,31 @@
+[profile.default]
+src = "smart_contracts"
+solc_version = "0.8.19"
+evm_version = "paris"
+optimizer = true
+optimizer_runs = 200
+extra_output = ["storageLayout"]
+
+[profile.default.fuzz]
+runs = 256
+
+[profile.default.invariant]
+runs = 256
+depth = 128
+fail_on_revert = true
+
+[profile.deep.fuzz]
+runs = 10000
+
+[profile.deep.invariant]
+runs = 2000
+depth = 256
+fail_on_revert = true
+
+[profile.mainnet]
+test = "fork"
+
+[profile.symbolic]
+test = "symbolic"
+out = "out-symbolic"
+cache_path = "cache-symbolic"

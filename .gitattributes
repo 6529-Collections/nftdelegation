@@ -1,0 +1,5 @@
+# Foundry's formatter emits LF even on Windows. Keep this scoped to its checked paths.
+test/**/*.sol text eol=lf
+examples/**/*.sol text eol=lf
+fork/**/*.sol text eol=lf
+symbolic/**/*.sol text eol=lf

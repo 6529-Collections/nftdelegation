@@ -1,0 +1,12 @@
+name: Writing
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  writing:
+    uses: 6529-Collections/6529-writer/.github/workflows/writing.yml@c4367d585cea663be630b97356a8654455a3b3ab # v0.10.2
+    with:
+      mode: all
