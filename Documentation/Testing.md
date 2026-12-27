@@ -47,6 +47,30 @@ The [contract check](../tools/check_contract.py) compares that source with
 Each scenario starts from a clean fixture. The replay test checks event order and
 reconstructs remaining pair counts. Expiry requires contract reads.
 
+The [read](../hardhat/test/RegistryRead.test.js) and
+[write](../hardhat/test/RegistryWrite.test.js) cases cover expiry, token scope,
+manager authority, events and batch rollback. The [lock cases](../hardhat/test/RegistryLocks.test.js)
+check the three public mapping getters against the status functions.
+
+The [randomized test](../hardhat/test/RegistryModel.test.js) compares the
+registry with a [list and lock model](../hardhat/scripts/registryModel.js).
+After each call it compares acceptance, ordered events and the answers from
+`retrieve*`, `checkConsolidationStatus` and `useCaseCounter` for two samples.
+It also checks a fixed set of wallet, collection and use case combinations
+after the last call.
+
+The default run prints its seed and makes 150 calls. To repeat a failure,
+use the reported seed and step count. Both must be positive integers.
+For a longer run from `hardhat`, try the following command.
+
+```sh
+FUZZ_SEED=1 FUZZ_STEPS=1000 npx hardhat test test/RegistryModel.test.js
+```
+
+In PowerShell, set `$env:FUZZ_SEED = "1"` and `$env:FUZZ_STEPS = "1000"`
+before running `npx hardhat test test/RegistryModel.test.js`. Run
+`Remove-Item Env:FUZZ_SEED, Env:FUZZ_STEPS` afterwards.
+
 ## CI checks
 
 [Registry checks](../.github/workflows/ci.yml) runs on pull requests and pushes
@@ -117,8 +141,10 @@ establish identical compiler metadata, deployment inputs or state on other chain
 
 ## What is not tested
 
-The model covers direct writes for two vaults, two delegates, one collection and
+The Foundry model covers direct writes for two vaults, two delegates, one collection and
 one action. It does not model all cross-products of locks, manager calls and batches.
+The Hardhat model samples those interactions across four wallets. It compares
+list contents without assuming order and allows ties for the latest delegation.
 Halmos checks bounded scenarios. The mutations are five selected examples.
 The suite does not establish gas bounds for large lists, authenticate wallet owners,
 simulate reorgs, test a production mint or verify 6529chain behavior.
