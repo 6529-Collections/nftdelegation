@@ -64,6 +64,13 @@ verifies the referenced names against the test sources.
 | An allowlist follows the current token owner | `testAllowlistWalkthrough` |
 | The allowlist requires the specific collection and purpose even for active grants | `testRejectsActiveAllCollectionsGrant`, `testRejectsActiveAllUseCasesGrant` |
 | Token and expiry must match on the same row | `testExpiryAndTokenMustMatchOnOneRow` |
+| A manager obeys purpose limits and token scope | `testManagerPurposeBoundsAndTokenScope` |
+| Revocation removes only the chosen pair, including with a single global manager grant | `testManagerRevocationLeavesOtherPairs`, `testGlobalManagerCanRevokeForSingleVault` |
+| Direct and managed revocations emit no logs for an empty outgoing list | `testEmptyListRevocationsEmitNoLogs` |
+| Two distinct registrations at the same time select the last row in each example | `testEqualRegistrationTimesPreferLastDistinctRow` |
+| Three list reads stay within measured budgets | `testReadCostsByListSize` |
+| Lock combinations determine grant acceptance and storage | `check_recipientLocks` |
+| Replacement preserves scope and expiry, and revocation clears a pair for one purpose | `check_replacement`, `check_revokePair` |
 | The initial range, expiry and token predicates hold for symbolic inputs | `check_useCaseRange`, `check_expiry`, `check_tokenScope` |
 | Ethereum executable bytes and sample getters agree with the build | `testEthereumRuntimeAndReads` |
 

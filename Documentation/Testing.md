@@ -25,7 +25,9 @@ the code. Use `forge test --rerun` to rerun the last failures.
 | Integration | [Integration](../test/Integration.t.sol) | The [compiled example](../examples/MintEligibility.sol) against a simulated collection and the actual registry |
 | Stateful invariant | [Handler and model](../test/RegistryInvariant.t.sol) | Independent pair counts and both wallet indexes after each operation |
 | Client and replay | [Hardhat](../hardhat/test/NFTD.test.js) | ethers calls, a fresh fixture per scenario and log replay for one vault and purpose |
-| Symbolic | [Halmos harness](../symbolic/RegistrySymbolic.t.sol) | Initial numeric range and one-row expiry and token predicates |
+| Symbolic | [Halmos harness](../symbolic/RegistrySymbolic.t.sol) | Purpose limits, expiry, token scope, locks, replacement and revocation |
+| Deployment behavior | [Local reconstruction](../tools/registry_suite.py) | Both historical runtimes with fresh storage |
+| Gas | [List sizes](../gas/Scaling.t.sol) | Warm reads for 1, 8, 32 and 64 rows |
 | Fork | [Ethereum](../fork/Ethereum.t.sol) | Executable runtime comparison and sample reads from Ethereum mainnet |
 
 The [rule map](Architecture.md#rule-and-test-map) names each Solidity check.
@@ -78,11 +80,15 @@ to main. It runs Hardhat separately and uses these checks alongside `forge test`
 
 ```sh
 python tools/check_docs.py
-forge fmt --check test examples fork symbolic
+python -m unittest discover -s tools
+python tools/predicates.py inventory
+forge fmt --check test examples fork symbolic gas
 forge build
 python tools/check_contract.py
 forge build smart_contracts/DelegationManagement.sol --use 0.8.18 --out cache/deployment --cache-path cache/solc-018
 python tools/check_deployments.py
+python tools/registry_suite.py
+FOUNDRY_PROFILE=gas forge test -vvvv
 forge coverage --no-match-test "^invariant" --report lcov --report summary
 python tools/check_coverage.py
 python tools/mutation.py
@@ -95,17 +101,25 @@ python tools/mutation.py
   Only after reviewing an intended change, rebuild and run `python tools/check_contract.py --write`.
   Review and commit the snapshot diff alongside the change.
 - [Deployment verification](Deployments.md#reproduce-the-checks) checks the 0.8.18
-  build against the recorded runtime fingerprints. Live checks run separately by chain.
+  build against the seven recorded fingerprints. The [local suite](../tools/registry_suite.py)
+  reconstructs each distinct creation input with its recorded metadata digest.
+  It deploys each in a temporary Foundry project, checks the runtime hash and
+  repeats the ordinary tests from the 0.8.19 baseline. Each case starts with
+  fresh state. The suite excludes the invariant. Live checks run separately by chain.
+- [List costs](../gas/Scaling.t.sol) measure three warm reads after grants to
+  distinct delegates. See the [results](Validation.md#list-costs) for the budgets.
 - [Coverage](../tools/check_coverage.py) requires at least 99% of registry lines and
   100% of its functions and branches. The example requires 100% of all three.
-  Run the check immediately after generating LCOV. Invariants run separately.
+  The checker pins the number of sites for each metric. Run the check immediately
+  after generating LCOV. Invariants run separately.
 - [Mutation](../tools/mutation.py) uses a temporary copy and a passing baseline.
   It changes one behavior at a time and requires a named test failure. A compiler
   error or a missing test fails the experiment.
 
 ## Extended checks
 
-Only manual workflow runs add the deep profile and Halmos. The default profile
+Only manual workflow runs add the deep profile, Halmos and the
+[97 edits](#decision-tests). The default profile
 uses 256 inputs per fuzz test and 256 sequences of 128 calls. Deep uses 10,000 inputs
 and 2,000 sequences of 256 calls. Unexpected handler reverts fail either profile.
 
@@ -117,12 +131,41 @@ Use a separate Python environment with Halmos 0.3.3 for the symbolic checks.
 
 ```sh
 python -m pip install halmos==0.3.3
-FOUNDRY_PROFILE=symbolic halmos --no-status --contract RegistrySymbolic --forge-build-out out-symbolic --solver z3
+python tools/check_symbolic.py
 ```
 
-On PowerShell, set `$env:FOUNDRY_PROFILE = "deep"` or `"symbolic"` before running
+The [runner](../tools/check_symbolic.py) sets the symbolic profile. It checks
+all six names, requires successful paths for each and rejects blocked paths,
+loop cutoffs and counterexamples. A reverting path alone cannot pass a check.
+See the [validation record](Validation.md#symbolic-paths) for the counts.
+
+On PowerShell, set `$env:FOUNDRY_PROFILE = "deep"` or `"gas"` before running
 the corresponding command without the profile prefix. Run
 `Remove-Item Env:FOUNDRY_PROFILE` afterwards to return to the default suite.
+
+## Decision tests
+
+Run `python tools/predicates.py run` with the default profile.
+The [runner](../tools/predicates.py) changes one comparison or logical operator
+at a time in the registry. It covers single-line `if`, `else if`, `require` and
+`return` statements. It skips loop headers, assignments and comments.
+Each edit reverses an equality test, includes or excludes a boundary,
+or switches between AND and OR.
+
+Each temporary project runs the ordinary suite with 256 fuzz inputs per test
+and seed `0x6529`. A passing baseline must cover every declared ordinary case.
+Each edit must run the same tests. Compilation errors, missing tests, timeouts
+and unclassified failures stop the run. An assertion, EVM revert, panic or
+mismatch with an expected event or revert counts as a detection.
+The score divides detected edits by distinct changed executables after
+removing compiler metadata. Every previously detected edit must still fail a test.
+
+The [record](../test/snapshots/predicates.json) pins the source digest after
+line ending normalization, the location of each edit, the original cases,
+one witness per detection, exclusions and survivors. Pull requests check the
+inventory and [controls](../tools/test_evidence.py). To update the baseline
+after reviewing the differences, use `python tools/predicates.py record`
+and explain the changes in the pull request.
 
 ## Optional Ethereum fork
 
@@ -145,7 +188,7 @@ The Foundry model covers direct writes for two vaults, two delegates, one collec
 one action. It does not model all cross-products of locks, manager calls and batches.
 The Hardhat model samples those interactions across four wallets. It compares
 list contents without assuming order and allows ties for the latest delegation.
-Halmos checks bounded scenarios. The mutations are five selected examples.
-The suite does not establish gas bounds for large lists, authenticate wallet owners,
+Halmos checks bounded scenarios. The five focused edits and 97 decisions
+cover selected changes. The suite does not establish gas bounds for arbitrary lists, authenticate wallet owners,
 simulate reorgs, test a production mint or verify 6529chain behavior.
 These checks do not constitute an independent audit.
